@@ -121,6 +121,34 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
 @keyframes scan{from{top:0;opacity:1}to{top:100vh;opacity:0}}
+/* Avatar stage: the talking AI avatar goes here later */
+.stage{position:relative;margin:22px 24px 0;aspect-ratio:4/5;border-radius:20px;overflow:hidden;background:linear-gradient(160deg,var(--s3),var(--s1) 70%);border:1px solid var(--bd2);display:grid;place-items:center;}
+.stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+.ring{width:44%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;position:relative;background:radial-gradient(circle,var(--green-dim),transparent 70%);}
+.ring::before,.ring::after{content:'';position:absolute;inset:0;border-radius:50%;border:2px solid var(--green);opacity:.5;animation:ripple 2.6s ease-out infinite;}
+.ring::after{animation-delay:1.3s;}
+.initials{font-family:'Cormorant Garamond',serif;font-size:46px;font-weight:700;letter-spacing:2px;color:var(--green);}
+.stage-note{position:absolute;left:0;right:0;bottom:0;padding:16px 18px 18px;background:linear-gradient(transparent,rgba(4,12,8,.88));font-size:12px;color:var(--tmed);text-align:center;line-height:1.6;}
+.stage-note b{color:var(--gold);font-weight:500;}
+
+/* Ask me */
+.asks{display:flex;flex-wrap:wrap;gap:8px;}
+.ask{font-family:'Outfit',sans-serif;font-size:13px;padding:10px 14px;border-radius:100px;cursor:pointer;background:var(--green-dim);color:var(--green);border:1px solid var(--bd2);}
+.ask:active{transform:scale(.96);}
+.answer{display:none;margin-top:12px;padding:14px 16px;border-radius:12px;font-size:13px;line-height:1.7;color:var(--tmed);background:var(--s2);border:1px solid var(--bd);}
+.answer.show{display:block;}
+
+/* AI team */
+.team{display:flex;flex-direction:column;gap:10px;}
+.agent{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:14px;background:var(--s2);border:1px solid var(--bd2);text-decoration:none;color:var(--txt);}
+.agent.maira{border-color:rgba(212,164,56,.45);}
+.agent-dot{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;background:rgba(212,164,56,.12);color:var(--gold);font-size:18px;}
+.agent-name{font-size:15px;font-weight:600;}
+.agent-desc{font-size:11px;color:var(--tdim);margin-top:2px;line-height:1.5;}
+.agent-go{margin-left:auto;color:var(--gold);font-size:12px;font-weight:600;white-space:nowrap;}
+
+@keyframes ripple{0%{transform:scale(1);opacity:.55}100%{transform:scale(1.45);opacity:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;}}
 </style>
 </head>
 <body>
@@ -154,6 +182,12 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
       <div class="co-name">PITHONIX.AI</div>
       <a class="co-url" href="https://pithonix.ai" target="_blank">pithonix.ai</a>
     </div>
+  </div>
+
+  <!-- AVATAR SLOT: set AVATAR.greeting in the script below when the talking avatar video is ready -->
+  <div class="stage" id="stage" aria-label="Satyajit V Dutta">
+    <div class="ring"><span class="initials">SVD</span></div>
+    <div class="stage-note"><b>My AI avatar is on its way.</b><br>Soon you can ask me questions right here. Until then, talk to my assistant Maira below.</div>
   </div>
 
   <div class="hero">
@@ -221,6 +255,23 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
       <div class="mstat"><div class="mstat-num">$64.6B</div><div class="mstat-label">Annual GCC ecosystem revenue in India</div></div>
       <div class="mstat"><div class="mstat-num">2.36M</div><div class="mstat-label">Professionals employed across Indian GCCs</div></div>
       <div class="mstat"><div class="mstat-num">55-70%</div><div class="mstat-label">Cost savings vs North America &amp; Western Europe</div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="sec-label">Ask Me</div>
+    <div class="asks" id="asks"></div>
+    <div class="answer" id="answer"></div>
+  </div>
+
+  <div class="section">
+    <div class="sec-label">Meet My AI Team</div>
+    <div class="team">
+      <a class="agent maira" href="https://jeva-natural-production.up.railway.app/maira" target="_blank" rel="noopener">
+        <div class="agent-dot">&#127908;</div>
+        <div><div class="agent-name">Maira, my assistant</div><div class="agent-desc">Answers my unknown calls, keeps sales calls away, passes on what matters. Try talking to her.</div></div>
+        <div class="agent-go">Talk &#8594;</div>
+      </a>
     </div>
   </div>
 
@@ -363,6 +414,33 @@ function saveContact(){
   document.body.removeChild(a); URL.revokeObjectURL(u);
   showToast('Contact downloaded. Open to save!');
 }
+
+/* ---------- 5. AVATAR + ASK ME (videos added later) ---------- */
+var AVATAR = { greeting: null };   // e.g. 'media/greeting.mp4' once the avatar is made
+var ASKS = [
+  { q: 'Who is Satyajit?',           text: 'A short video answer from me is coming soon.', video: null },
+  { q: 'What does Pithonix do?',     text: 'A short video answer from me is coming soon.', video: null },
+  { q: 'How do you set up GCCs?',    text: 'A short video answer from me is coming soon.', video: null },
+  { q: 'What is the GCC Simulator?', text: 'A free tool that builds a custom GCC blueprint in seconds: city intelligence, cost, talent, risk and ROI projections. Try it at gcc-playbook.pithonix.ai.', video: null },
+  { q: 'Who is Maira?',              text: 'Maira is my AI assistant. She answers my unknown calls, keeps sales calls away and passes on the important ones. Tap "Talk" under Meet My AI Team to try her.', video: null },
+  { q: 'How can we work together?',  text: 'A short video answer from me is coming soon. Meanwhile, ping me on WhatsApp below.', video: null }
+];
+var stage = document.getElementById('stage');
+function playInStage(src, withSound){
+  stage.innerHTML = '<video playsinline autoplay ' + (withSound ? 'controls' : 'muted loop') + '></video>';
+  stage.querySelector('video').src = src;
+}
+if (AVATAR.greeting) playInStage(AVATAR.greeting, false);
+var asksEl = document.getElementById('asks'), answerEl = document.getElementById('answer');
+ASKS.forEach(function(a){
+  var b = document.createElement('button');
+  b.className = 'ask'; b.textContent = a.q;
+  b.addEventListener('click', function(){
+    if (a.video) { playInStage(a.video, true); answerEl.classList.remove('show'); stage.scrollIntoView({behavior:'smooth', block:'start'}); }
+    else { answerEl.textContent = a.text; answerEl.classList.add('show'); }
+  });
+  asksEl.appendChild(b);
+});
 </script>
 </body>
 </html>
