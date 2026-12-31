@@ -253,6 +253,7 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
   </div>
 </div>
 
+<script src="lead.js"></script>
 <script>
 var LEAD_API   = 'https://card-api-lemon.vercel.app/api/lead';
 var W3_KEY     = '4b747568-54ad-4595-ba29-675493a58794';
@@ -300,7 +301,6 @@ document.getElementById('g-btn').addEventListener('click', function(){
 /* ---------- 4. SEND LEAD + OPEN WHATSAPP ---------- */
 function completeExchange(name, phone, email, org, evt){
   document.getElementById('gate').style.display = 'none';
-  showToast('Thanks ' + name.split(' ')[0] + '! Details shared.');
 
   var today = new Date().toLocaleDateString('en-IN', {day:'numeric', month:'long', year:'numeric', timeZone:'Asia/Kolkata'});
   var msg = 'Hi ' + MY_NAME + '! I am ' + name;
@@ -320,26 +320,25 @@ function completeExchange(name, phone, email, org, evt){
     card: 'Satyajit V Dutta - card.pithonix.ai'
   };
 
-  fetch(LEAD_API, {
-    method:'POST', headers:{'Content-Type':'application/json'},
-    body: JSON.stringify(leadData)
-  }).catch(function(){});
-
-  fetch('https://api.web3forms.com/submit', {
-    method:'POST', headers:{'Content-Type':'application/json', 'Accept':'application/json'},
-    body: JSON.stringify(Object.assign({}, leadData, {
+  shareLead({
+    api: LEAD_API,
+    lead: leadData,
+    mail: Object.assign({}, leadData, {
       access_key: W3_KEY,
       from_name: 'Pithonix Card',
       subject: 'New Card Lead: ' + name + (org ? ' - ' + org : '')
-    }))
-  }).catch(function(){});
-
-  // nudge them to send the WhatsApp hi (they press send)
-  setTimeout(function(){
-    if (confirm('Send ' + MY_NAME.split(' ')[0] + ' a quick hello on WhatsApp?')) {
-      window.open(waHref, '_blank');
-    }
-  }, 900);
+    }),
+    first: name.split(' ')[0],
+    owner: MY_NAME,
+    wa: waHref
+  }).then(function(ok){
+    // nudge them to send the WhatsApp hi (they press send)
+    if (ok) setTimeout(function(){
+      if (confirm('Send ' + MY_NAME.split(' ')[0] + ' a quick hello on WhatsApp?')) {
+        window.open(waHref, '_blank');
+      }
+    }, 900);
+  });
 }
 
 document.getElementById('g-skip').addEventListener('click', function(){
